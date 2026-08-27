@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo Creator Generation"
+  short_description: "Use creator AI generation API and local MCP safely"
+  default_prompt: "Use $skilltoai-creator-generation to work with the creator generation API or local MCP."
+
+policy:
+  allow_implicit_invocation: true

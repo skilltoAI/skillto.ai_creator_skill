@@ -2,7 +2,7 @@
 
 # SkillTo.ai Creator Skill
 
-Public agent skill tooling for building SkillTo.ai creator image-node plugins.
+Public agent skill tooling for SkillTo.ai creator workflows.
 
 Official website: [https://www.skillto.ai](https://www.skillto.ai)
 
@@ -10,8 +10,23 @@ Official website: [https://www.skillto.ai](https://www.skillto.ai)
 
 ## Contents
 
-- `skillto-image-node-plugin/` - an agent skill for creating, adapting, validating, previewing, packaging, and uploading SkillTo.ai image node plugins.
+- `SKILL.md` - the project-level `skilltoai-creator` router Skill.
+- `skilltoai-creator-drawing/` - safe Creator `/drawing` project and graph operations.
+- `skilltoai-creator-generation/` - Creator image, video, audio, and text generation runtime.
+- `skilltoai-creator-media-upload/` - canonical media resolution and Creator Agent media upload.
+- `skilltoai-creator-douyin/` - local Douyin capture normalization and analytics sync.
+- `skilltoai-creator-cinematic-short/` - two-pass cinematic shot and identity-replacement workflow.
+- `skilltoai-creator-image-node-plugin/` - an agent skill for creating, adapting, validating, previewing, packaging, and uploading SkillTo.ai image node plugins.
+- `skilltoai-creator-tutorial-product-authoring/` - an agent skill for authoring SkillTo.ai tutorial products through the Creator Agent API.
 - `skill-apps/skill-lighting-reasoning/` - a sample Skill app built with this tooling.
+
+The project has 1 main router Skill and 7 child Skills. Install the repository root for the complete project workflow; install a child directory only for a standalone workflow. See [the project standard](docs/project-standard.md) and [the unified skill standard](docs/skill-standard.md).
+
+Validate the project structure before committing:
+
+```bash
+node scripts/validate-project.mjs
+```
 
 ## Requirements
 
@@ -20,65 +35,91 @@ Official website: [https://www.skillto.ai](https://www.skillto.ai)
 
 ## Install For Agent Use
 
-The skill is a plain local `SKILL.md` directory with self-contained references, scripts, and templates. It does not require access to the SkillTo.ai main source repository.
+The project is a plain local Skill package with a root router and self-contained child Skills, references, scripts, and templates. It does not require access to the SkillTo.ai main source repository.
 
-Install by copying or symlinking this folder into the local skills directory used by your agent runtime:
+For the complete project, install the repository root as `skilltoai-creator`. The child `skilltoai-creator-image-node-plugin/` directory can also be installed independently when only plugin work is needed.
+
+For the complete project, copy or symlink the repository root into the local skills directory used by your agent runtime:
 
 ```text
-skillto-image-node-plugin/
+skilltoai-creator/
 ```
 
-The required entry file is:
+For a GitHub checkout, run the bundled installer so the target receives the production base URL in `.env`:
+
+```bash
+node scripts/install-skill.mjs
+```
+
+The installer writes `SKILLTO_PRODUCTION_BASE_URL=https://www.skillto.ai` and leaves `SKILLTO_WSL2_TEST_BASE_URL` empty. When test/debugging is requested, ask the user for the WSL2 base URL and run `node scripts/configure-wsl2-test.mjs` before calling any test API.
+
+The project entry file is:
 
 ```text
-skillto-image-node-plugin/SKILL.md
+skilltoai-creator/SKILL.md
 ```
 
 For Codex, Claude Code, OpenClaw, or another agent runtime, use the equivalent local skill directory supported by that tool, or point the tool at this folder as a local skill capability.
 
-### Codex
-
-Copy the skill folder into your Codex local skills directory:
+The quickest install path is a single command that writes this project into all three user-level skill roots:
 
 ```powershell
-$skillsDir = Join-Path $env:USERPROFILE ".codex\skills"
-New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
-Copy-Item -Recurse -Force .\skillto-image-node-plugin (Join-Path $skillsDir "skillto-image-node-plugin")
+node scripts/install-skill.mjs --runtime all
 ```
 
-Use it by asking Codex to load the skill before creating or editing a plugin:
+### Codex
+
+Install into Codex with:
+
+```powershell
+node scripts/install-skill.mjs --runtime codex
+```
+
+Use the project router when working across creator workflows:
 
 ```text
-Use the skillto-image-node-plugin skill to create a SkillTo.ai image node plugin that rewrites lighting and atmosphere while preserving the original prompt intent.
+Use skilltoai-creator to create a SkillTo.ai image node plugin that rewrites lighting and atmosphere while preserving the original prompt intent.
 ```
 
 ### Claude Code
 
-Copy or link `skillto-image-node-plugin/` into the local skills or agents directory configured for Claude Code, or keep this repository in the creator project and ask Claude Code to read the entry file:
+Copy or link the repository root into the local skills or agents directory configured for Claude Code, or install it with:
+
+```powershell
+node scripts/install-skill.mjs --runtime claude
+```
+
+You can also keep this repository in the creator project and ask Claude Code to read the project entry file:
 
 ```text
-Read skillto-image-node-plugin/SKILL.md, then build a SkillTo.ai image node plugin in ./work/my-plugin.
+Read SKILL.md, route to the relevant child Skill, then build a SkillTo.ai image node plugin in ./work/my-plugin.
 ```
 
 After generation, run the validation and packaging scripts from this repository:
 
 ```bash
-node skillto-image-node-plugin/scripts/validate-plugin.mjs ./work/my-plugin
-node skillto-image-node-plugin/scripts/pack-plugin.mjs ./work/my-plugin
+node skilltoai-creator-image-node-plugin/scripts/validate-plugin.mjs ./work/my-plugin
+node skilltoai-creator-image-node-plugin/scripts/pack-plugin.mjs ./work/my-plugin
 ```
 
 ### OpenClaw
 
-Copy or link `skillto-image-node-plugin/` into the local skills or agents directory configured for OpenClaw. The instruction entry is:
+Copy or link the repository root into the local skills or agents directory configured for OpenClaw, or install it with:
+
+```powershell
+node scripts/install-skill.mjs --runtime openclaw
+```
+
+The instruction entry is:
 
 ```text
-skillto-image-node-plugin/SKILL.md
+SKILL.md
 ```
 
 Use it with a direct prompt such as:
 
 ```text
-Use skillto-image-node-plugin/SKILL.md as the contract and create a production-ready SkillTo.ai image node plugin. Validate it before packaging.
+Use SKILL.md as the project contract, route to the image-node child Skill, and create a production-ready SkillTo.ai image node plugin. Validate it before packaging.
 ```
 
 ## Creator API Key
@@ -133,7 +174,7 @@ Keep this key for every modification and production release of the same Skill pr
 ## Quick Start
 
 ```bash
-cd skillto-image-node-plugin
+cd skilltoai-creator-image-node-plugin
 node scripts/create-plugin.mjs role-face-generator --output ./work
 node scripts/validate-plugin.mjs ./work/role-face-generator
 node scripts/pack-plugin.mjs ./work/role-face-generator

@@ -9,5 +9,11 @@ node_modules/
 .env
 .env.*
 !.env.example
+# Per-skill environment files may contain internal test endpoints or credentials.
+**/config/test.env
+**/config/production.env
+**/config/*.local.*
+**/__pycache__/
+*.pyc
 .DS_Store
 *.log

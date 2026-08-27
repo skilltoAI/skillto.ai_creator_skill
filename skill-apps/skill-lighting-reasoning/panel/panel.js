@@ -12,7 +12,6 @@ const els = {
   assetList: document.getElementById("assetList"),
   commitButton: document.getElementById("commitButton"),
   draftEditor: document.getElementById("draftEditor"),
-  openReasoning: document.getElementById("openReasoning"),
   promptPreview: document.getElementById("promptPreview"),
   runButton: document.getElementById("runButton"),
   status: document.getElementById("status")
@@ -26,7 +25,18 @@ async function init() {
   await refreshInputs();
   els.runButton.addEventListener("click", runLightingReasoning);
   els.commitButton.addEventListener("click", commitDraft);
-  els.openReasoning.addEventListener("click", () => SkillTo.ui.openReasoning().catch((error) => setStatus(error.message, true)));
+  SkillTo.host.onUpdate(syncHostPrompt);
+}
+
+function syncHostPrompt(nextState) {
+  const nextPrompt = String(nextState?.result?.modified_prompt || nextState?.currentPrompt || "").trim();
+  if (!nextPrompt || nextPrompt === state.prompt) return;
+  const previousPrompt = state.prompt;
+  state.prompt = nextPrompt;
+  els.promptPreview.textContent = nextPrompt;
+  if (!els.draftEditor.value.trim() || els.draftEditor.value === previousPrompt) {
+    els.draftEditor.value = nextPrompt;
+  }
 }
 
 async function refreshInputs() {
@@ -96,6 +106,8 @@ async function runLightingReasoning() {
         emotion_analysis: parsed.emotion_analysis,
         input_summary: parsed.input_summary,
         lighting_logic: parsed.lighting_logic,
+        materials: snapshotAssets(),
+        modified_prompt_preview: modifiedPrompt,
         scene_reference_inference: parsed.scene_reference_inference,
         shot_setting: parsed.shot_setting
       },
@@ -120,7 +132,17 @@ async function commitDraft() {
     setStatus(t("Draft is empty.", "草稿为空。"), true);
     return;
   }
-  await SkillTo.prompt.commit({ modified_prompt: modifiedPrompt, metadata: state.metadata || undefined });
+  const metadata = state.metadata ? {
+    ...state.metadata,
+    reasoning: {
+      ...state.metadata.reasoning,
+      materials: snapshotAssets(),
+      modified_prompt_preview: modifiedPrompt
+    }
+  } : undefined;
+  state.metadata = metadata || null;
+  if (metadata) await SkillTo.state.set("reasoning_result", metadata);
+  await SkillTo.prompt.commit({ modified_prompt: modifiedPrompt, metadata });
   setStatus(t("Edited modified_prompt committed.", "用户修改后的 modified_prompt 已提交。"));
 }
 
@@ -159,11 +181,20 @@ function parseLLMResponse(text) {
     }
     return { detail: String(item || "").trim(), title: "" };
   }).filter((item) => item.detail || item.title);
+  while (lightingLogic.length < 2) {
+    lightingLogic.push({
+      detail: lightingLogic.length === 0
+        ? t("Use emotionally coherent key and fill light to protect the original narrative.", "用符合情绪的主光与辅光保护原始叙事。")
+        : t("Use color temperature and contrast to separate foreground emotion from the scene atmosphere.", "用色温与明暗对比分离前景情绪和场景氛围。"),
+      title: lightingLogic.length === 0 ? t("Narrative key light", "叙事主光") : t("Atmosphere contrast", "氛围对比")
+    });
+  }
+  const tags = stringArray(value.classic_lighting_tags || value.tags).slice(0, 8);
   return {
-    classic_lighting_tags: stringArray(value.classic_lighting_tags || value.tags).slice(0, 8),
+    classic_lighting_tags: tags.length ? tags : [t("emotional lighting", "情绪布光"), t("cinematic color grading", "电影调色"), t("controlled contrast", "受控对比")],
     emotion_analysis: stringArray(value.emotion_analysis),
     input_summary: stringArray(value.input_summary),
-    lighting_logic: lightingLogic.length ? lightingLogic : [{ title: "", detail: t("Use emotionally coherent lighting.", "使用符合情绪的布光。") }],
+    lighting_logic: lightingLogic,
     optimized_prompt: String(value.optimized_prompt || value.modified_prompt || "").trim(),
     scene_reference_inference: stringArray(value.scene_reference_inference || value.scene_inference),
     shot_setting: stringArray(value.shot_setting || value.story_setting)
@@ -203,6 +234,17 @@ function array(value) {
 
 function stringArray(value) {
   return array(value).map((item) => String(item || "").trim()).filter(Boolean);
+}
+
+function snapshotAssets() {
+  return state.assets.map((asset) => ({
+    handle: asset.handle,
+    label: asset.label,
+    thumbnailUrl: state.previews.get(asset.handle) || asset.thumbnailUrl || "",
+    token: asset.token,
+    type: asset.type,
+    url: state.previews.get(asset.handle) || asset.url || asset.thumbnailUrl || ""
+  }));
 }
 
 async function safe(fn, fallback) {

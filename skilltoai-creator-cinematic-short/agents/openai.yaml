@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo 剧情大片短片"
+  short_description: "先定MJ构图，再用ImageGen锁人物"
+  default_prompt: "Use $skilltoai-creator-cinematic-short to design a two-pass cinematic short-film shot."
+
+policy:
+  allow_implicit_invocation: true

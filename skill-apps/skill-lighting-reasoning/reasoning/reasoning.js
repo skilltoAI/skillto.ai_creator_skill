@@ -43,9 +43,10 @@ function render() {
 function normalizeResult(state) {
   const metadata = state.result?.metadata || state.reasoning || {};
   const reasoning = metadata.reasoning || metadata;
-  const modifiedPrompt = state.result?.modified_prompt || state.currentPrompt || "";
+  const modifiedPrompt = state.result?.modified_prompt || reasoning.modified_prompt_preview || state.currentPrompt || "";
+  const materials = Array.isArray(state.materials) && state.materials.length ? state.materials : reasoning.materials;
   const normalized = {
-    materials: Array.isArray(state.materials) ? state.materials : [],
+    materials: Array.isArray(materials) ? materials : [],
     modified_prompt: modifiedPrompt,
     reasoning: {
       emotion_analysis: stringArray(reasoning.emotion_analysis),

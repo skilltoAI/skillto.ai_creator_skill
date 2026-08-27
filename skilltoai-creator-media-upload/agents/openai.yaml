@@ -1,0 +1,7 @@
+interface:
+  display_name: "Skillto Creator Media Upload"
+  short_description: "Help with Skillto Creator Media Upload tasks"
+  default_prompt: "Use $skilltoai-creator-media-upload to resolve or upload safe Creator media references."
+
+policy:
+  allow_implicit_invocation: true

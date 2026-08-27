@@ -1,0 +1,64 @@
+{
+  "schema_version": "skillto.creator.skills.v1",
+  "project_skill": "skilltoai-creator",
+  "entry": "SKILL.md",
+  "skills": [
+    {
+      "name": "skilltoai-creator",
+      "path": ".",
+      "role": "main",
+      "description": "Project router for the SkillTo.ai creator Skill collection",
+      "dependencies": []
+    },
+    {
+      "name": "skilltoai-creator-drawing",
+      "path": "skilltoai-creator-drawing",
+      "role": "child",
+      "description": "Safe Creator Drawing project and graph operations",
+      "dependencies": []
+    },
+    {
+      "name": "skilltoai-creator-generation",
+      "path": "skilltoai-creator-generation",
+      "role": "child",
+      "description": "Creator image, video, audio, and text generation runtime",
+      "dependencies": ["skilltoai-creator-media-upload"]
+    },
+    {
+      "name": "skilltoai-creator-media-upload",
+      "path": "skilltoai-creator-media-upload",
+      "role": "child",
+      "description": "Canonical media resolution and Creator Agent media upload",
+      "dependencies": []
+    },
+    {
+      "name": "skilltoai-creator-douyin",
+      "path": "skilltoai-creator-douyin",
+      "role": "child",
+      "description": "Local Douyin capture normalization and Creator API analytics sync",
+      "dependencies": []
+    },
+    {
+      "name": "skilltoai-creator-cinematic-short",
+      "path": "skilltoai-creator-cinematic-short",
+      "role": "child",
+      "description": "Two-pass cinematic shot and identity-replacement workflow",
+      "dependencies": [],
+      "external_dependencies": ["imagegen"]
+    },
+    {
+      "name": "skilltoai-creator-image-node-plugin",
+      "path": "skilltoai-creator-image-node-plugin",
+      "role": "child",
+      "description": "Create, validate, preview, package, and upload image node plugins",
+      "dependencies": []
+    },
+    {
+      "name": "skilltoai-creator-tutorial-product-authoring",
+      "path": "skilltoai-creator-tutorial-product-authoring",
+      "role": "child",
+      "description": "Author SkillTo.ai tutorial products through the Creator Agent API",
+      "dependencies": []
+    }
+  ]
+}

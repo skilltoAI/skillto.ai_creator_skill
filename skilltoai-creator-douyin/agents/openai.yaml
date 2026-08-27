@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo AI Creator Douyin"
+  short_description: "Collect, preprocess, and sync Douyin creator analytics"
+  default_prompt: "Use $skilltoai-creator-douyin to normalize local Douyin captures and sync reports to SkillTo."
+
+policy:
+  allow_implicit_invocation: true

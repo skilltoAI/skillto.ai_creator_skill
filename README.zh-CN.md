@@ -2,7 +2,7 @@
 
 # SkillTo.ai Creator Skill
 
-用于构建 SkillTo.ai 创作者图像节点插件的公开 Agent Skill 工具集。
+用于 SkillTo.ai 创作者工作流的公开 Agent Skill 工具集。
 
 官方网站：[https://www.skillto.ai](https://www.skillto.ai)
 
@@ -10,8 +10,23 @@ English documentation: [README.md](README.md)
 
 ## 内容
 
-- `skillto-image-node-plugin/` - 用于创建、改造、验证、预览、打包和上传 SkillTo.ai 图像节点插件的 Agent Skill。
+- `SKILL.md` - 项目级 `skilltoai-creator` 主路由 Skill。
+- `skilltoai-creator-drawing/` - 安全的 Creator `/drawing` 项目与图谱操作。
+- `skilltoai-creator-generation/` - Creator 图像、视频、音频和文本生成运行时。
+- `skilltoai-creator-media-upload/` - 媒体解析及 Creator Agent 媒体上传。
+- `skilltoai-creator-douyin/` - 抖音采集规范化与分析同步。
+- `skilltoai-creator-cinematic-short/` - 两阶段电影短片镜头与身份替换工作流。
+- `skilltoai-creator-image-node-plugin/` - 用于创建、改造、验证、预览、打包和上传 SkillTo.ai 图像节点插件的 Agent Skill。
+- `skilltoai-creator-tutorial-product-authoring/` - 通过 Creator Agent API 编写和维护 SkillTo.ai 教案商品的 Agent Skill。
 - `skill-apps/skill-lighting-reasoning/` - 使用本工具集构建的示例 Skill app。
+
+本项目有 1 个主路由 Skill 和 7 个子 Skill。完整工作流应安装仓库根目录；只做某一类工作时，也可以独立安装子目录。完整项目规范见 [项目规范](docs/project-standard.md) 和 [Skill 统一规范](docs/skill-standard.md)。
+
+提交前验证项目结构：
+
+```bash
+node scripts/validate-project.mjs
+```
 
 ## 环境要求
 
@@ -20,65 +35,91 @@ English documentation: [README.md](README.md)
 
 ## 安装到 Agent
 
-该 skill 是一个普通的本地 `SKILL.md` 目录，包含自洽的参考文档、脚本和模板，不依赖 SkillTo.ai 主仓库源码。
+该项目是一个普通的本地 Skill 包，根目录提供主路由，子目录提供自洽的参考文档、脚本和模板，不依赖 SkillTo.ai 主仓库源码。
 
-把下面这个目录复制或软链接到你的 Agent 运行时支持的本地 skills 目录：
+完整安装时，应把仓库根目录安装为 `skilltoai-creator`；如果只需要图像节点插件工作流，也可以单独安装 `skilltoai-creator-image-node-plugin/`。
+
+完整安装时，把仓库根目录复制或软链接到你的 Agent 运行时支持的本地 skills 目录：
 
 ```text
-skillto-image-node-plugin/
+skilltoai-creator/
 ```
 
-入口文件是：
+从 GitHub 下载项目后，运行内置安装脚本，安装时会在目标目录的 `.env` 中直接写入官网生产 base_url：
+
+```bash
+node scripts/install-skill.mjs
+```
+
+安装脚本会写入 `SKILLTO_PRODUCTION_BASE_URL=https://www.skillto.ai`，并将 `SKILLTO_WSL2_TEST_BASE_URL` 留空。用户要求测试/调试时，Skill 必须先向用户索取 WSL2 base_url，再运行 `node scripts/configure-wsl2-test.mjs` 写入 `.env`，之后才能调用测试 API。
+
+项目入口文件是：
 
 ```text
-skillto-image-node-plugin/SKILL.md
+skilltoai-creator/SKILL.md
 ```
 
 Codex、Claude Code、OpenClaw 或其他 Agent 运行时可以使用各自支持的本地 skill 目录，也可以直接指向这个目录作为本地能力。
 
-### Codex
-
-把 skill 目录复制到 Codex 的本地 skills 目录：
+最快的安装方式是一条命令，把本项目写入这三套用户级 skill 根目录：
 
 ```powershell
-$skillsDir = Join-Path $env:USERPROFILE ".codex\skills"
-New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
-Copy-Item -Recurse -Force .\skillto-image-node-plugin (Join-Path $skillsDir "skillto-image-node-plugin")
+node scripts/install-skill.mjs --runtime all
 ```
 
-使用时，让 Codex 先加载这个 skill：
+### Codex
+
+安装到 Codex：
+
+```powershell
+node scripts/install-skill.mjs --runtime codex
+```
+
+使用时，让 Codex 加载项目主 Skill：
 
 ```text
-使用 skillto-image-node-plugin skill 创建一个 SkillTo.ai 图像节点插件，改写光影和氛围，同时保留原始提示词意图。
+使用 skilltoai-creator 创建一个 SkillTo.ai 图像节点插件，改写光影和氛围，同时保留原始提示词意图。
 ```
 
 ### Claude Code
 
-把 `skillto-image-node-plugin/` 复制或链接到 Claude Code 配置的本地 skills 或 agents 目录。也可以把本仓库放在创作者项目中，并让 Claude Code 读取入口文件：
+把仓库根目录复制或链接到 Claude Code 配置的本地 skills 或 agents 目录，或者直接安装：
+
+```powershell
+node scripts/install-skill.mjs --runtime claude
+```
+
+也可以把本仓库放在创作者项目中，并让 Claude Code 读取项目入口文件：
 
 ```text
-读取 skillto-image-node-plugin/SKILL.md，然后在 ./work/my-plugin 中构建一个 SkillTo.ai 图像节点插件。
+读取 SKILL.md，按路由加载对应子 Skill，然后在 ./work/my-plugin 中构建一个 SkillTo.ai 图像节点插件。
 ```
 
 生成后，使用本仓库脚本验证和打包：
 
 ```bash
-node skillto-image-node-plugin/scripts/validate-plugin.mjs ./work/my-plugin
-node skillto-image-node-plugin/scripts/pack-plugin.mjs ./work/my-plugin
+node skilltoai-creator-image-node-plugin/scripts/validate-plugin.mjs ./work/my-plugin
+node skilltoai-creator-image-node-plugin/scripts/pack-plugin.mjs ./work/my-plugin
 ```
 
 ### OpenClaw
 
-把 `skillto-image-node-plugin/` 复制或链接到 OpenClaw 配置的本地 skills 或 agents 目录。入口文件是：
+把仓库根目录复制或链接到 OpenClaw 配置的本地 skills 或 agents 目录，或者直接安装：
+
+```powershell
+node scripts/install-skill.mjs --runtime openclaw
+```
+
+项目入口文件是：
 
 ```text
-skillto-image-node-plugin/SKILL.md
+SKILL.md
 ```
 
 使用时可以直接提示：
 
 ```text
-以 skillto-image-node-plugin/SKILL.md 作为约束，创建一个可用于生产发布的 SkillTo.ai 图像节点插件，并在打包前完成验证。
+以 SKILL.md 作为项目约束，路由到图像节点子 Skill，创建一个可用于生产发布的 SkillTo.ai 图像节点插件，并在打包前完成验证。
 ```
 
 ## 创作者 API Key
@@ -133,7 +174,7 @@ $env:SKILLTO_CREATOR_API_KEY = "skap_xxx"
 ## 快速开始
 
 ```bash
-cd skillto-image-node-plugin
+cd skilltoai-creator-image-node-plugin
 node scripts/create-plugin.mjs role-face-generator --output ./work
 node scripts/validate-plugin.mjs ./work/role-face-generator
 node scripts/pack-plugin.mjs ./work/role-face-generator

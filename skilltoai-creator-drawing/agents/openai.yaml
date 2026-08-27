@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo Creator Drawing"
+  short_description: "SkillTo 画布与工作流编辑"
+  default_prompt: "Use $skilltoai-creator-drawing for SkillTo 画布、SkillTo 工作流、SkillTo.ai 画布或 SkillTo.ai 工作流项目 through the Creator Open API or local MCP bridge."
+
+policy:
+  allow_implicit_invocation: true

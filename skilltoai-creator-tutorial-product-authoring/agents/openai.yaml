@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo Tutorial Product Authoring"
+  short_description: "Create SkillTo.ai tutorial products through the Creator Agent API"
+  default_prompt: "Use $skilltoai-creator-tutorial-product-authoring to draft and maintain a SkillTo.ai tutorial product through the Creator Agent API."
+
+policy:
+  allow_implicit_invocation: true

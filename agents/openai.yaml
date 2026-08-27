@@ -1,0 +1,7 @@
+interface:
+  display_name: "SkillTo.ai Creator Skills"
+  short_description: "Route and build SkillTo.ai creator Skills"
+  default_prompt: "Use $skilltoai-creator to choose the right SkillTo.ai creator workflow and complete the requested task."
+
+policy:
+  allow_implicit_invocation: true
